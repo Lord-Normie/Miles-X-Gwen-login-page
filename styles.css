@@ -1,0 +1,265 @@
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Montserrat:ital,wght@0,700;0,900;1,900&display=swap');
+
+:root {
+    --miles-red: #ff003c;
+    --miles-black: #050508;
+    --miles-blue: #0044ff;
+    --gwen-white: #f4f5f8;
+    --gwen-pink: #ff007f;
+    --gwen-cyan: #00f2fe;
+    --gwen-black: #0a0a0a;
+    --page-bg: #010102;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--page-bg);
+    background-image: 
+        radial-gradient(circle at 30% 50%, rgba(255, 0, 60, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 70% 50%, rgba(255, 0, 127, 0.08) 0%, transparent 40%);
+    font-family: 'Montserrat', sans-serif;
+    padding: 20px;
+    transition: background-color 0.4s ease;
+}
+
+body.is-drawing {
+    background-color: #000000;
+}
+
+.comic-spread {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    max-width: 900px;
+    height: 520px;
+    position: relative;
+    box-shadow: -15px 15px 0px var(--miles-red), 15px 15px 0px var(--gwen-pink);
+    border: 6px solid var(--gwen-black);
+    border-radius: 4px;
+    background-color: var(--gwen-black);
+    gap: 6px;
+    transform: rotate(-1deg);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 10;
+    overflow: hidden;
+}
+
+.comic-spread:hover {
+    transform: rotate(0deg) scale(1.02);
+    box-shadow: -20px 20px 0px var(--miles-blue), 20px 20px 0px var(--gwen-cyan);
+}
+
+/* 
+ * CANVAS Z-INDEX LOGIC
+ * Default (15) -> Sits ABOVE the panel background, but BELOW the UI forms (30).
+ * Drawing (40) -> Sits ABOVE everything so you can paint freely.
+ */
+#graffiti-wall {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 15; 
+    pointer-events: none; 
+}
+
+body.is-drawing #graffiti-wall {
+    pointer-events: all;
+    z-index: 40;
+    cursor: crosshair;
+}
+
+.glossy-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none; 
+    background: linear-gradient(105deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.02) 40%, transparent 41%);
+}
+
+.glossy-overlay::before {
+    content: '';
+    position: absolute;
+    top: -150%; left: -50%;
+    width: 200%; height: 200%;
+    background: linear-gradient(to bottom, 
+        rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 40%, 
+        rgba(255,255,255,0.5) 50%, rgba(255,255,255,0.1) 51%, 
+        rgba(255,255,255,0) 100%);
+    transform: rotate(30deg);
+}
+
+.comic-spread:hover .glossy-overlay::before {
+    animation: gloss-sweep 1s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+@keyframes gloss-sweep {
+    0% { top: -150%; }
+    100% { top: 150%; }
+}
+
+/* UI Elements sit at z-index 30, safely popping over the canvas when saved! */
+.ui-element {
+    transition: opacity 0.4s, filter 0.4s;
+    position: relative;
+    z-index: 30;
+}
+
+body.is-drawing .ui-element {
+    opacity: 0.1;
+    pointer-events: none;
+    filter: blur(3px);
+}
+
+.art-panel {
+    flex: 1;
+    background: linear-gradient(135deg, #111 0%, var(--miles-black) 100%);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-image: radial-gradient(circle, rgba(0, 68, 255, 0.15) 2px, transparent 2.5px);
+    background-size: 14px 14px;
+    /* REMOVED Z-INDEX HERE to let text pop in front of canvas */
+}
+
+.master-logo {
+    width: 65%;
+    max-width: 240px;
+    filter: drop-shadow(0 0 15px rgba(255, 0, 60, 0.4));
+    z-index: 35;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.master-logo:hover {
+    transform: scale(1.05) rotate(5deg);
+    filter: drop-shadow(0 0 25px rgba(0, 242, 254, 0.8));
+}
+
+.master-logo::after {
+    content: "CLICK TO TAG";
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-family: 'Bangers';
+}
+
+body.is-drawing .master-logo {
+    opacity: 0.4;
+    pointer-events: none; 
+}
+
+.art-panel .bg-doodle {
+    position: absolute;
+    top: -10px;
+    left: -20px;
+    font-family: 'Bangers', cursive;
+    font-size: 10rem;
+    color: rgba(255,255,255,0.02);
+    transform: rotate(-10deg);
+    pointer-events: none;
+}
+
+.form-panel {
+    flex: 1.1; 
+    background-color: var(--gwen-white);
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    /* REMOVED Z-INDEX HERE to let text pop in front of canvas */
+    background-image: 
+        radial-gradient(circle at 100% 0%, rgba(255, 0, 127, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 0% 100%, rgba(0, 242, 254, 0.05) 0%, transparent 50%),
+        radial-gradient(circle, rgba(10, 10, 10, 0.05) 1.5px, transparent 2px);
+    background-size: 100% 100%, 100% 100%, 12px 12px;
+}
+
+.zig-zag-doodle { position: absolute; top: 40%; left: 10%; width: 150px; height: 100px; opacity: 0.4; pointer-events: none; z-index: 2; }
+.zig-zag-doodle path { fill: none; stroke: var(--gwen-cyan); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 10 15; }
+.doodle-gwen { position: absolute; top: 25px; right: 15px; width: 70px; height: 70px; opacity: 0.7; transform: rotate(15deg); pointer-events: none; z-index: 2; }
+.doodle-miles { position: absolute; bottom: 20px; left: 15px; width: 90px; height: 90px; opacity: 0.7; transform: rotate(-15deg); pointer-events: none; z-index: 2; }
+
+/* UI Forms */
+.caption-box { background-color: var(--gwen-black); color: var(--gwen-white); border: 3px solid var(--gwen-cyan); padding: 6px 12px; font-weight: 900; font-style: italic; font-size: 0.8rem; text-transform: uppercase; align-self: flex-start; margin-bottom: 25px; box-shadow: 4px 4px 0px var(--gwen-pink); }
+.header h1 { font-family: 'Bangers', cursive; font-size: 3.2rem; color: var(--gwen-black); letter-spacing: 2px; line-height: 1; margin-bottom: 25px; text-shadow: 3px 3px 0px var(--gwen-pink), -1px -1px 0px var(--gwen-cyan); transform: rotate(-2deg); }
+
+.input-group { margin-bottom: 20px; }
+.input-group label { display: block; font-size: 0.9rem; font-weight: 900; text-transform: uppercase; color: var(--gwen-black); margin-bottom: 6px; }
+
+.input-group input { width: 100%; padding: 15px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1rem; color: var(--gwen-black); background-color: #ffffff; border: 4px solid var(--gwen-black); box-shadow: 4px 4px 0px var(--gwen-black); outline: none; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.input-group input:focus { transform: translate(-3px, -3px); box-shadow: 7px 7px 0px var(--gwen-pink); }
+
+.btn-submit { width: 100%; padding: 16px; background-color: #ffffff; color: var(--gwen-black); font-family: 'Bangers', cursive; font-size: 1.8rem; letter-spacing: 2px; border: 4px solid var(--gwen-black); cursor: pointer; position: relative; overflow: hidden; transition: all 0.2s; box-shadow: 5px 5px 0px var(--gwen-black); margin-top: 15px; }
+.btn-submit:hover { background-color: var(--gwen-pink); color: #ffffff; box-shadow: 6px 6px 0px var(--gwen-cyan); }
+.thwip-text { position: absolute; font-family: 'Bangers'; color: var(--gwen-cyan); font-size: 2.2rem; top: 50%; left: -100%; transform: translateY(-50%) rotate(-10deg); text-shadow: 2px 2px 0 var(--gwen-black); transition: all 0.3s; pointer-events: none; }
+.btn-submit:hover .thwip-text { left: 50%; transform: translate(-50%, -50%) rotate(-2deg) scale(1.1); }
+.btn-submit:hover span.btn-txt { opacity: 0; }
+
+/* Graffiti Tools Panel */
+.graffiti-tools {
+    position: fixed;
+    top: 50%;
+    right: -300px; 
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 15px;
+    z-index: 100;
+    transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+body.is-drawing .graffiti-tools {
+    right: 30px;
+}
+
+.color-palette {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: var(--gwen-white);
+    padding: 10px;
+    border: 4px solid var(--gwen-black);
+    box-shadow: 4px 4px 0px var(--gwen-black);
+    transform: rotate(2deg);
+}
+
+.swatch { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--gwen-black); cursor: pointer; transition: transform 0.2s; }
+.swatch:hover { transform: scale(1.15); }
+.swatch.active { transform: scale(1.2); border-color: #fff; outline: 3px solid var(--gwen-black); }
+
+.tool-btn {
+    background: var(--gwen-white);
+    border: 4px solid var(--gwen-black);
+    padding: 10px 15px;
+    font-family: 'Bangers', cursive;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 4px 4px 0px var(--gwen-black);
+    transform: rotate(3deg);
+    transition: all 0.2s;
+}
+
+.tool-btn:hover { transform: rotate(0deg) scale(1.1); }
+#btn-save { color: var(--gwen-cyan); text-shadow: 1px 1px 0px #000; }
+#btn-save:hover { background: var(--gwen-cyan); color: #000; }
+#btn-erase { color: var(--miles-red); text-shadow: 1px 1px 0px #000; }
+#btn-erase:hover { background: var(--miles-red); color: #fff; }
+
+@media (max-width: 1050px) {
+    body.is-drawing .graffiti-tools { right: 20px; top: 20px; transform: none; }
+    .comic-spread { flex-direction: column; height: auto; }
+}

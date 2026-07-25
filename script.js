@@ -1,0 +1,97 @@
+const body = document.body;
+const logoTrigger = document.querySelector('.master-logo');
+const canvas = document.getElementById('graffiti-wall');
+const ctx = canvas.getContext('2d');
+const comicSpread = document.querySelector('.comic-spread');
+const btnSave = document.getElementById('btn-save');
+const btnErase = document.getElementById('btn-erase');
+const swatches = document.querySelectorAll('.swatch');
+
+// Default starting color (Miles Red)
+let currentSprayColor = '#ff003c';
+
+// 1. Sizing the canvas correctly
+function resizeCanvas() {
+    canvas.width = comicSpread.offsetWidth;
+    canvas.height = comicSpread.offsetHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas(); // Set initial size
+
+// 2. Dynamic SVG Cursor Logic
+function updateCursor(color) {
+    const safeColor = color.replace('#', '%23');
+    const cursorSVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="${safeColor}" stroke="%23ffffff" stroke-width="2"><path d="M7 8h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8z"/><path d="M12 8V4"/><path d="M10 4h4"/><circle cx="12" cy="2" r="1"/></svg>`;
+    canvas.style.cursor = `url('${cursorSVG}') 12 2, crosshair`;
+}
+
+// 3. Handle Color Palette Selection
+swatches.forEach(swatch => {
+    swatch.addEventListener('click', (e) => {
+        swatches.forEach(s => s.classList.remove('active'));
+        e.target.classList.add('active');
+        
+        currentSprayColor = e.target.getAttribute('data-color');
+        updateCursor(currentSprayColor);
+    });
+});
+
+// 4. Enter Graffiti Mode
+logoTrigger.addEventListener('click', () => {
+    body.classList.add('is-drawing');
+    resizeCanvas(); 
+    updateCursor(currentSprayColor); 
+});
+
+// 5. Spray Paint Mechanics
+let isDrawing = false;
+
+function startPosition(e) {
+    isDrawing = true;
+    spray(e);
+}
+
+function endPosition() {
+    isDrawing = false;
+}
+
+function spray(e) {
+    if (!isDrawing) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    const density = 45; 
+    const radius = 18;  
+    
+    ctx.fillStyle = currentSprayColor;
+
+    for (let i = 0; i < density; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const r = Math.random() * radius;
+        const offsetX = Math.cos(angle) * r;
+        const offsetY = Math.sin(angle) * r;
+        
+        ctx.fillRect(x + offsetX, y + offsetY, 1.5, 1.5);
+    }
+}
+
+// Mouse Event Listeners for drawing
+canvas.addEventListener('mousedown', startPosition);
+canvas.addEventListener('mouseup', endPosition);
+canvas.addEventListener('mousemove', spray);
+canvas.addEventListener('mouseleave', endPosition);
+
+// 6. UI Controls (SAVE and ERASE)
+
+btnSave.addEventListener('click', () => {
+    // Exiting drawing mode automatically drops the canvas z-index behind the UI forms.
+    // The forms snap back to opacity: 1, creating the clean overlap effect!
+    body.classList.remove('is-drawing');
+});
+
+btnErase.addEventListener('click', () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    body.classList.remove('is-drawing');
+});

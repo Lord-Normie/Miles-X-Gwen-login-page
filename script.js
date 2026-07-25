@@ -18,7 +18,7 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas(); // Set initial size
 
-// 2. Dynamic SVG Cursor Logic
+// 2. Dynamic SVG Cursor Logic (For Desktop)
 function updateCursor(color) {
     const safeColor = color.replace('#', '%23');
     const cursorSVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="${safeColor}" stroke="%23ffffff" stroke-width="2"><path d="M7 8h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8z"/><path d="M12 8V4"/><path d="M10 4h4"/><circle cx="12" cy="2" r="1"/></svg>`;
@@ -43,8 +43,22 @@ logoTrigger.addEventListener('click', () => {
     updateCursor(currentSprayColor); 
 });
 
-// 5. Spray Paint Mechanics
+// 5. Spray Paint Mechanics (UPDATED FOR MOBILE/TOUCH)
 let isDrawing = false;
+
+// Helper function to get coordinates for BOTH mouse and touch
+function getCoordinates(e) {
+    if (e.touches && e.touches.length > 0) {
+        return {
+            clientX: e.touches[0].clientX,
+            clientY: e.touches[0].clientY
+        };
+    }
+    return {
+        clientX: e.clientX,
+        clientY: e.clientY
+    };
+}
 
 function startPosition(e) {
     isDrawing = true;
@@ -58,9 +72,11 @@ function endPosition() {
 function spray(e) {
     if (!isDrawing) return;
 
+    // Get exact coordinates relative to the canvas
+    const coords = getCoordinates(e);
     const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const x = coords.clientX - rect.left;
+    const y = coords.clientY - rect.top;
 
     const density = 45; 
     const radius = 18;  
@@ -77,17 +93,28 @@ function spray(e) {
     }
 }
 
-// Mouse Event Listeners for drawing
+// MOUSE Event Listeners (Desktop)
 canvas.addEventListener('mousedown', startPosition);
 canvas.addEventListener('mouseup', endPosition);
 canvas.addEventListener('mousemove', spray);
 canvas.addEventListener('mouseleave', endPosition);
 
-// 6. UI Controls (SAVE and ERASE)
+// TOUCH Event Listeners (Mobile & Tablets)
+canvas.addEventListener('touchstart', (e) => {
+    if(e.cancelable) e.preventDefault(); // Stop screen from zooming/scrolling on tap
+    startPosition(e);
+}, { passive: false });
 
+canvas.addEventListener('touchmove', (e) => {
+    if(isDrawing && e.cancelable) e.preventDefault(); // Stop screen from scrolling while dragging finger
+    spray(e);
+}, { passive: false });
+
+canvas.addEventListener('touchend', endPosition);
+canvas.addEventListener('touchcancel', endPosition);
+
+// 6. UI Controls (SAVE and ERASE)
 btnSave.addEventListener('click', () => {
-    // Exiting drawing mode automatically drops the canvas z-index behind the UI forms.
-    // The forms snap back to opacity: 1, creating the clean overlap effect!
     body.classList.remove('is-drawing');
 });
 

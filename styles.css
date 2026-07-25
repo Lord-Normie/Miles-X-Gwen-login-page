@@ -85,6 +85,13 @@ body.is-drawing #graffiti-wall {
     background: linear-gradient(105deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.02) 40%, transparent 41%);
 }
 
+body.is-drawing #graffiti-wall {
+    pointer-events: all;
+    z-index: 40;
+    cursor: crosshair;
+    touch-action: none; /* <--- ADD THIS LINE: Prevents screen scrolling while drawing */
+}
+
 .glossy-overlay::before {
     content: '';
     position: absolute;
